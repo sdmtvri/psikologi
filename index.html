@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layanan Psikologi - SDM LPP TVRI</title>
+<link rel="icon" type="image/png" href="assets/logotvri.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Base */
+  :root {
+    --text:#1e293b; --muted:#64748b; --light:#94a3b8; --line:#cbd5e1;
+    --navy:#0b224e; --blue:#0284c7; --danger:#e11d48;
+  }
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    min-height:100vh; font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif; line-height:1.6; color:var(--text);
+    background-color:#060d1b;
+    background-image:radial-gradient(at 10% 10%,#0c2044 0,transparent 50%), radial-gradient(at 90% 90%,#071733 0,transparent 50%);
+    overflow-x:hidden;
+  }
+  .glow { position:fixed; border-radius:50%; filter:blur(140px); pointer-events:none; opacity:.4; }
+  .glow-1 { width:550px; height:550px; top:-160px; left:8%; background:radial-gradient(circle,#0284c7 0%,transparent 70%); }
+  .glow-2 { width:650px; height:650px; bottom:-150px; right:5%; background:radial-gradient(circle,#0b2554 0%,transparent 70%); }
+  .glow-3 { width:400px; height:400px; top:40%; left:-120px; opacity:.2; background:radial-gradient(circle,#1d4ed8 0%,transparent 70%); }
+
+  body { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  input { -webkit-user-select:text; user-select:text; }
+  img { -webkit-user-drag:none; }
+
+  /* Layout */
+  main { position:relative; z-index:1; max-width:640px; margin:0 auto; padding:44px 16px 52px; }
+  header { text-align:center; margin-bottom:28px; }
+  .logo { height:62px; max-width:180px; object-fit:contain; margin-bottom:16px; filter:drop-shadow(0 4px 12px rgba(0,0,0,.4)); }
+  h1 { font-size:2.25rem; font-weight:800; color:#fff; letter-spacing:-.025em; line-height:1.25; margin-bottom:10px; text-shadow:0 2px 12px rgba(0,0,0,.4); }
+  header p { color:#cbd5e1; font-size:1.02rem; max-width:620px; margin:0 auto; }
+
+  /* Form */
+  .card { background:#fff; border:1px solid #e2e8f0; border-radius:22px; padding:38px 48px; box-shadow:0 25px 60px -12px rgba(0,0,0,.55),0 0 30px rgba(3,105,161,.18); }
+  form { display:flex; flex-direction:column; gap:20px; }
+  .fields { display:flex; flex-direction:column; gap:12px; }
+  .group { display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .label { font-size:.88rem; font-weight:600; }
+  .label b { color:var(--danger); }
+  .control { width:100%; font:inherit; font-size:.92rem; color:var(--text); background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:12px 16px; outline:none; transition:.18s; }
+  .control::placeholder { color:var(--light); }
+  .control:focus { border-color:var(--blue); box-shadow:0 0 0 3.5px rgba(2,132,199,.18); }
+  .control.invalid { border-color:var(--danger); box-shadow:0 0 0 3px rgba(225,29,72,.1); }
+  select.control { appearance:none; -webkit-appearance:none; cursor:pointer; padding-right:42px;
+    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 14px center; }
+  .error { font-size:.76rem; color:var(--danger); min-height:18px; }
+
+  /* Schedule */
+  .schedule { background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid var(--blue); border-radius:12px; padding:18px 22px; display:flex; flex-direction:column; gap:10px; }
+  .chips { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; }
+  .chips .empty { grid-column:1/-1; }
+  .chip { font:inherit; font-size:.88rem; font-weight:600; color:var(--text); background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:9px 16px; cursor:pointer; transition:.18s; }
+  .chip:hover:not(:disabled) { border-color:var(--blue); }
+  .chip:focus-visible, .btn:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  .chip[aria-pressed="true"] { color:#fff; border-color:var(--blue); background:linear-gradient(135deg,#0b224e,#034b94); }
+  .chip:disabled { color:var(--light); background:#f1f5f9; border-color:#e2e8f0; cursor:not-allowed; text-decoration:line-through; }
+  .chip small { display:block; font-size:.72rem; font-weight:500; opacity:.8; }
+  .empty, .legend { font-size:.82rem; color:var(--muted); }
+
+  /* Buttons */
+  .actions { display:flex; justify-content:flex-end; gap:14px; padding-top:22px; border-top:1px solid #edf2f7; }
+  .btn { font:inherit; font-size:.95rem; font-weight:600; border-radius:12px; padding:13px 30px; cursor:pointer; transition:.18s; }
+  .btn-secondary { background:#f8fafc; color:#475569; border:1.5px solid var(--line); }
+  .btn-secondary:hover:not(:disabled) { background:#f1f5f9; border-color:var(--light); color:var(--text); }
+  .btn-primary { color:#fff; background:linear-gradient(135deg,#0b224e,#034b94); border:1px solid rgba(2,132,199,.3); box-shadow:0 4px 14px rgba(11,34,78,.3); }
+  .btn-primary:hover:not(:disabled) { background:linear-gradient(135deg,#0e2d67,#0284c7); transform:translateY(-1.5px); box-shadow:0 6px 20px rgba(2,132,199,.4); }
+  .btn:disabled { opacity:.65; cursor:not-allowed; }
+
+  .hidden { display:none !important; }
+
+  /* Popup */
+  dialog { margin:auto; width:min(420px, calc(100vw - 32px)); max-height:calc(100vh - 32px); overflow:auto; border:0; border-radius:18px; padding:28px 24px; text-align:center; color:var(--text); box-shadow:0 25px 60px rgba(0,0,0,.5); }
+  dialog::backdrop { background:rgba(4,10,20,.75); backdrop-filter:blur(5px); }
+  dialog h2 { font-size:1.15rem; color:var(--navy); line-height:1.35; margin-bottom:6px; }
+  dialog p { font-size:.9rem; color:var(--muted); overflow-wrap:anywhere; }
+  dialog dl { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin-top:16px; padding:14px 16px; text-align:left; font-size:.86rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; }
+  dialog dt { color:var(--muted); }
+  dialog dd { font-weight:600; overflow-wrap:anywhere; }
+  dialog .btn { width:100%; margin-top:20px; }
+  .icon { width:56px; height:56px; margin:0 auto 14px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.7rem; font-weight:800; color:#fff; }
+  .icon.ok { background:#10b981; }
+  .icon.bad { background:#f43f5e; }
+  .icon.load { border:5px solid #e0f2fe; border-top-color:var(--blue); animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* Footer */
+  footer { text-align:center; margin-top:28px; font-size:.82rem; color:var(--light); }
+  footer p:first-child { font-size:.88rem; font-weight:700; color:#cbd5e1; }
+
+  /* Mobile */
+  @media (max-width:768px) {
+    main { padding:24px 12px 36px; }
+    .card { padding:26px 18px; border-radius:16px; }
+    .logo { height:48px; }
+    h1 { font-size:1.6rem; }
+    header p { font-size:.92rem; }
+    .schedule { padding:16px 14px; }
+    .actions { flex-direction:column-reverse; gap:12px; }
+    .control { font-size:16px; }
+    .chips { grid-template-columns:repeat(auto-fill,minmax(105px,1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+<div class="glow glow-3"></div>
+
+<main>
+  <header>
+    <img src="assets/logotvri.png" alt="Logo TVRI" class="logo" onerror="this.remove()">
+    <h1>Layanan Psikologi</h1>
+    <p>Silakan lengkapi data diri, pilih psikolog, lalu pilih tanggal dan jam yang masih tersedia.</p>
+  </header>
+
+  <section class="card">
+    <form id="f" novalidate>
+      <div class="fields">
+        <div class="group">
+          <label class="label" for="nama">Nama Lengkap <b>*</b></label>
+          <input class="control" id="nama" maxlength="100" placeholder="Masukkan nama lengkap" autocomplete="name" required>
+          <span class="error" id="error-nama"></span>
+        </div>
+        <div class="group">
+          <label class="label" for="nip">NIP <b>*</b></label>
+          <input class="control" id="nip" inputmode="numeric" maxlength="18" placeholder="Contoh: 198501012010121001" autocomplete="off" required>
+          <span class="error" id="error-nip"></span>
+        </div>
+        <div class="group">
+          <label class="label" for="satker">Satuan Kerja <b>*</b></label>
+          <select class="control" id="satker" required><option value="">Memuat…</option></select>
+          <span class="error" id="error-satker"></span>
+        </div>
+        <div class="group">
+          <label class="label" for="metode">Metode Konsultasi <b>*</b></label>
+          <select class="control" id="metode" required><option value="">Memuat…</option></select>
+          <span class="error" id="error-metode"></span>
+        </div>
+        <div class="group">
+          <label class="label" for="psikolog">Pilih Psikolog <b>*</b></label>
+          <select class="control" id="psikolog" required><option value="">Memuat…</option></select>
+          <span class="error" id="error-psikolog"></span>
+        </div>
+      </div>
+
+      <div class="schedule hidden" id="schedule">
+        <span class="label">Tanggal <b>*</b></span>
+        <div class="chips" id="dates"></div>
+        <span class="label">Jam <b>*</b></span>
+        <div class="chips" id="times"></div>
+        <span class="legend">Jadwal yang dicoret tidak tersedia</span>
+        <span class="error" id="error-jadwal"></span>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-secondary" id="btnReset">Hapus Form</button>
+        <button type="submit" class="btn btn-primary" id="go">Kirim</button>
+      </div>
+    </form>
+  </section>
+
+  <footer>
+    <p>©2026 SDM LPP TVRI</p>
+    <p>Lembaga Penyiaran Publik Televisi Republik Indonesia</p>
+  </footer>
+</main>
+
+<dialog id="popup" aria-labelledby="popTitle">
+  <div id="popIcon"></div>
+  <h2 id="popTitle"></h2>
+  <p id="popText"></p>
+  <dl id="popInfo"></dl>
+  <button type="button" class="btn btn-primary" id="popOk">OK</button>
+</dialog>
+
+<script>
+/* ---------- Config ---------- */
+const API_URL = "https://script.google.com/macros/s/AKfycbxK_wZePWcDf9jdUk_CvCSJWzd91MJ68Tuv-wzeP6uxfYCl7qP6BnyYlVEeWdhpNsMwDQ/exec";
+
+const $ = id => document.getElementById(id);
+const state = { slots: [], tanggal: "", jam: "" };
+
+/* ---------- API ---------- */
+async function api(params, body) {
+  // text/plain avoids a CORS preflight, which Apps Script does not handle
+  const response = body
+    ? await fetch(API_URL, { method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "text/plain;charset=utf-8" } })
+    : await fetch(API_URL + "?" + new URLSearchParams(params));
+  return response.json();
+}
+/* ---------- Helpers ---------- */
+const fmtDay = iso => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+};
+const note = (box, text) => { box.innerHTML = `<span class="empty">${text}</span>`; };
+
+function fillSelect(el, items, placeholder) {
+  el.innerHTML = "";
+  el.append(new Option(placeholder, ""));
+  items.forEach(v => el.append(new Option(v, v)));
+}
+
+/* ---------- Popup ---------- */
+let afterClose = null;
+function popup(type, title, text = "", info = [], onClose = null) {
+  afterClose = onClose;
+  $("popIcon").className = "icon " + type;
+  $("popIcon").textContent = type === "ok" ? "\u2713" : type === "bad" ? "!" : "";
+  $("popTitle").textContent = title;
+  $("popText").textContent = text;
+  const dl = $("popInfo");
+  dl.innerHTML = "";
+  dl.classList.toggle("hidden", !info.length);
+  info.forEach(([k, v]) => {
+    const dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = k; dd.textContent = v;
+    dl.append(dt, dd);
+  });
+  $("popOk").classList.toggle("hidden", type === "load");
+  if (!$("popup").open) $("popup").showModal();
+}
+const loading = title => popup("load", title, "Mohon tunggu sebentar.");
+function runAfterClose() {
+  const run = afterClose; afterClose = null;
+  if (run) run();
+}
+function closePopup() {
+  if ($("popup").open) $("popup").close();
+  runAfterClose();
+}
+$("popOk").addEventListener("click", closePopup);
+$("popup").addEventListener("cancel", e => {
+  e.preventDefault();
+  if (!$("popOk").classList.contains("hidden")) closePopup();
+});
+$("popup").addEventListener("close", () => { if (!$("popup").open) runAfterClose(); });
+
+/* ---------- Schedule ---------- */
+function setError(id, text) {
+  $("error-" + id).textContent = text;
+  if ($(id)) $(id).classList.toggle("invalid", !!text);
+}
+function chip(label, pressed, disabled, onClick) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.innerHTML = label;
+  b.disabled = disabled;
+  b.setAttribute("aria-pressed", pressed);
+  b.onclick = onClick;
+  return b;
+}
+function renderDates() {
+  const box = $("dates");
+  $("schedule").classList.toggle("hidden", !$("psikolog").value);
+  if (!$("psikolog").value) return;
+  const days = [...new Set(state.slots.map(s => s.tanggal))];
+  if (!days.length) return note(box, "Belum ada jadwal untuk psikolog ini.");
+  box.innerHTML = "";
+  days.forEach(day => {
+    const free = state.slots.filter(s => s.tanggal === day && s.available).length;
+    box.append(chip(`${fmtDay(day)}<small>${free ? free + " slot tersedia" : "penuh"}</small>`,
+      state.tanggal === day, !free,
+      () => { state.tanggal = day; state.jam = ""; setError("jadwal", ""); renderDates(); renderTimes(); }));
+  });
+}
+function renderTimes() {
+  const box = $("times");
+  if (!state.tanggal) return note(box, "Pilih tanggal terlebih dahulu.");
+  box.innerHTML = "";
+  state.slots.filter(s => s.tanggal === state.tanggal).forEach(s => {
+    const b = chip("", state.jam === s.jam, !s.available,
+      () => { state.jam = s.jam; setError("jadwal", ""); renderTimes(); });
+    b.textContent = s.jam;
+    box.append(b);
+  });
+}
+function clearSchedule() {
+  state.slots = []; state.tanggal = ""; state.jam = "";
+}
+async function loadSlots() {
+  clearSchedule();
+  const p = $("psikolog").value;
+  $("schedule").classList.add("hidden");
+  if (!p) return true;
+  try {
+    const r = await api({ action: "slots", psikolog: p });
+    if (!r.ok) throw new Error(r.error);
+    state.slots = r.slots;
+  } catch (e) { return false; }
+  const first = state.slots.find(s => s.available);
+  if (first) state.tanggal = first.tanggal;
+  renderDates(); renderTimes();
+  return true;
+}
+
+/* ---------- Form ---------- */
+function validate() {
+  const checks = {
+    nama: $("nama").value.trim() ? "" : "Nama lengkap wajib diisi.",
+    nip: /^\d{18}$/.test($("nip").value) ? "" : "NIP harus terdiri dari 18 digit angka.",
+    satker: $("satker").value ? "" : "Silakan pilih Satuan Kerja.",
+    metode: $("metode").value ? "" : "Silakan pilih metode konsultasi.",
+    psikolog: $("psikolog").value ? "" : "Silakan pilih psikolog.",
+    jadwal: state.tanggal && state.jam ? "" : "Silakan pilih tanggal dan jam."
+  };
+  Object.entries(checks).forEach(([id, text]) => setError(id, text));
+  return Object.values(checks).every(t => !t);
+}
+function resetForm() {
+  $("f").reset();
+  ["nama", "nip", "satker", "psikolog", "metode", "jadwal"].forEach(id => setError(id, ""));
+  clearSchedule(); renderDates(); renderTimes();
+}
+function setSending(on) {
+  $("go").disabled = $("btnReset").disabled = on;
+  $("go").textContent = on ? "Mengirim…" : "Kirim";
+}
+
+
+/* ---------- Events ---------- */
+$("nip").addEventListener("input", e => {
+  e.target.value = e.target.value.replace(/\D/g, "").slice(0, 18);
+  const n = e.target.value.length;
+  setError("nip", n && n !== 18 ? `NIP harus 18 digit (sekarang ${n}).` : "");
+});
+["nama", "satker", "metode"].forEach(id => $(id).addEventListener("input", () => setError(id, "")));
+$("psikolog").addEventListener("change", async () => {
+  setError("psikolog", ""); setError("jadwal", "");
+  if (!$("psikolog").value) return loadSlots();
+  loading("Memeriksa jadwal…");
+  if (await loadSlots()) closePopup();
+  else {
+    $("psikolog").value = "";
+    popup("bad", "Gagal memuat jadwal", "Periksa koneksi internet lalu pilih psikolog lagi.");
+  }
+});
+$("btnReset").addEventListener("click", resetForm);
+
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!validate()) return;
+  setSending(true);
+  const data = {
+    nama: $("nama").value.trim(), nip: $("nip").value, satker: $("satker").value,
+    psikolog: $("psikolog").value, metode: $("metode").value, tanggal: state.tanggal, jam: state.jam
+  };
+  loading("Mengirim reservasi…");
+  let r;
+  try {
+    r = await api(null, data);
+  } catch (err) {
+    console.error(err);
+    r = { ok: false, error: `Tidak dapat terhubung ke server (${err.message}). Cek dulu ke admin sebelum mengirim ulang.` };
+  }
+  if (r.ok) {
+    popup("ok", "Terima kasih, pendaftaran berhasil!", "Simpan informasi berikut.", [
+      ["Nama", data.nama], ["NIP", data.nip], ["Satuan Kerja", data.satker],
+      ["Psikolog", data.psikolog], ["Metode", data.metode], ["Tanggal", fmtDay(data.tanggal)], ["Jam", data.jam]
+    ], () => { resetForm(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+  } else {
+    await loadSlots();
+    popup("bad", "Reservasi gagal", r.error || "Gagal menyimpan.");
+  }
+  setSending(false);
+});
+
+/* ---------- Page protection ---------- */
+document.addEventListener("contextmenu", e => {
+  // long-press stays available in text fields so phone users can paste
+  if (e.pointerType === "touch" && e.target.matches("input")) return;
+  e.preventDefault();
+});
+document.addEventListener("dragstart", e => e.preventDefault());
+document.addEventListener("keydown", e => {
+  const key = e.key.toLowerCase();
+  const mod = e.ctrlKey || e.metaKey;
+  const devtools = e.key === "F12" || (mod && (e.shiftKey || e.altKey) && ["KeyI", "KeyJ", "KeyC"].includes(e.code));
+  const source = mod && (key === "u" || key === "s" || e.code === "KeyU");
+  if (devtools || source) e.preventDefault();
+});
+
+/* ---------- Init ---------- */
+(async function init() {
+  loading("Memuat data…");
+  try {
+    const r = await api({ action: "init" });
+    if (!r.ok) throw new Error(r.error);
+    fillSelect($("satker"), r.satker, "Pilih Satuan Kerja...");
+    fillSelect($("psikolog"), r.psikolog, "Pilih Psikolog...");
+    fillSelect($("metode"), r.metode, "Pilih Metode...");
+    closePopup();
+  } catch (e) {
+    fillSelect($("satker"), [], "Gagal memuat");
+    fillSelect($("psikolog"), [], "Gagal memuat");
+    fillSelect($("metode"), [], "Gagal memuat");
+    popup("bad", "Gagal memuat data", "Periksa koneksi internet lalu muat ulang halaman.");
+  }
+})();
+</script>
+</body>
+</html>
