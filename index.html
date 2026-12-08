@@ -60,9 +60,9 @@
   .chip:hover:not(:disabled) { border-color:var(--blue); }
   .chip:focus-visible, .btn:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
   .chip[aria-pressed="true"] { color:#fff; border-color:var(--blue); background:linear-gradient(135deg,#0b224e,#034b94); }
-  .chip:disabled { color:var(--light); background:#f1f5f9; border-color:#e2e8f0; cursor:not-allowed; text-decoration:line-through; }
+  .chip:disabled { color:var(--light); background:#f1f5f9; border-color:#e2e8f0; cursor:not-allowed; }
   .chip small { display:block; font-size:.72rem; font-weight:500; opacity:.8; }
-  .empty, .legend { font-size:.82rem; color:var(--muted); }
+  .empty {font-size:.82rem; color:var(--muted); }
 
   /* Buttons */
   .actions { display:flex; justify-content:flex-end; gap:14px; padding-top:22px; border-top:1px solid #edf2f7; }
@@ -155,7 +155,6 @@
         <div class="chips" id="dates"></div>
         <span class="label">Jam <b>*</b></span>
         <div class="chips" id="times"></div>
-        <span class="legend">Jadwal yang dicoret tidak tersedia</span>
         <span class="error" id="error-jadwal"></span>
       </div>
 
