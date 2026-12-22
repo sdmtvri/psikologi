@@ -27,7 +27,7 @@
   .glow-3 { width:400px; height:400px; top:40%; left:-120px; opacity:.2; background:radial-gradient(circle,#1d4ed8 0%,transparent 70%); }
 
   body { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
-  input { -webkit-user-select:text; user-select:text; }
+  input, textarea { -webkit-user-select:text; user-select:text; }
   img { -webkit-user-drag:none; }
 
   /* Layout */
@@ -37,10 +37,21 @@
   h1 { font-size:2.25rem; font-weight:800; color:#fff; letter-spacing:-.025em; line-height:1.25; margin-bottom:10px; text-shadow:0 2px 12px rgba(0,0,0,.4); }
   header p { color:#cbd5e1; font-size:1.02rem; max-width:620px; margin:0 auto; }
 
+  /* Steps */
+  .steps { display:flex; list-style:none; margin-bottom:30px; }
+  .steps li { flex:1; position:relative; display:flex; justify-content:center; }
+  .steps li::before { content:attr(data-n); position:relative; z-index:1; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.9rem; font-weight:700; background:#fff; border:2px solid var(--line); transition:.18s; }
+  .steps li:not(:last-child)::after { content:""; position:absolute; top:16px; left:calc(50% + 17px); width:calc(100% - 34px); height:2px; background:var(--line); transition:.18s; }
+  .steps li.done::before { content:"\2713"; color:#fff; background:var(--blue); border-color:var(--blue); }
+  .steps li.done::after { background:var(--blue); }
+  .steps li.current::before { color:#fff; background:linear-gradient(135deg,#0b224e,#034b94); border-color:var(--navy); box-shadow:0 0 0 4px rgba(2,132,199,.2); }
+
   /* Form */
   .card { background:#fff; border:1px solid #e2e8f0; border-radius:22px; padding:38px 48px; box-shadow:0 25px 60px -12px rgba(0,0,0,.55),0 0 30px rgba(3,105,161,.18); }
   form { display:flex; flex-direction:column; gap:20px; }
-  .fields { display:flex; flex-direction:column; gap:12px; }
+  .page, .stack { display:flex; flex-direction:column; gap:12px; }
+  .section-title { font-size:1.05rem; font-weight:700; color:var(--navy); padding-bottom:6px; border-bottom:1px solid #edf2f7; }
+  .page > .section-title:not(:first-child) { margin-top:10px; }
   .group { display:flex; flex-direction:column; gap:6px; min-width:0; }
   .label { font-size:.88rem; font-weight:600; }
   .label b { color:var(--danger); }
@@ -48,9 +59,20 @@
   .control::placeholder { color:var(--light); }
   .control:focus { border-color:var(--blue); box-shadow:0 0 0 3.5px rgba(2,132,199,.18); }
   .control.invalid { border-color:var(--danger); box-shadow:0 0 0 3px rgba(225,29,72,.1); }
+  textarea.control { resize:vertical; min-height:110px; }
   select.control { appearance:none; -webkit-appearance:none; cursor:pointer; padding-right:42px;
     background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 14px center; }
   .error { font-size:.76rem; color:var(--danger); min-height:18px; }
+
+  /* Options */
+  .options { display:flex; flex-direction:column; gap:8px; }
+  .option { display:flex; align-items:flex-start; gap:10px; padding:11px 14px; font-size:.9rem; border:1.5px solid var(--line); border-radius:12px; cursor:pointer; transition:.18s; }
+  .option:hover { border-color:var(--blue); }
+  .option:has(input:checked) { border-color:var(--blue); background:#f0f9ff; }
+  .option input { flex-shrink:0; width:17px; height:17px; margin-top:3px; accent-color:var(--blue); }
+
+  /* Agreement */
+  .agreement { display:flex; flex-direction:column; gap:10px; max-height:300px; overflow-y:auto; padding:16px 18px; font-size:.9rem; background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid var(--blue); border-radius:12px; }
 
   /* Schedule */
   .schedule { background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid var(--blue); border-radius:12px; padding:18px 22px; display:flex; flex-direction:column; gap:10px; }
@@ -62,10 +84,11 @@
   .chip[aria-pressed="true"] { color:#fff; border-color:var(--blue); background:linear-gradient(135deg,#0b224e,#034b94); }
   .chip:disabled { color:var(--light); background:#f1f5f9; border-color:#e2e8f0; cursor:not-allowed; }
   .chip small { display:block; font-size:.72rem; font-weight:500; opacity:.8; }
-  .empty {font-size:.82rem; color:var(--muted); }
+  .empty { font-size:.82rem; color:var(--muted); }
 
   /* Buttons */
-  .actions { display:flex; justify-content:flex-end; gap:14px; padding-top:22px; border-top:1px solid #edf2f7; }
+  .actions { display:flex; justify-content:space-between; gap:14px; padding-top:22px; border-top:1px solid #edf2f7; }
+  .actions .btn-primary { margin-left:auto; }
   .btn { font:inherit; font-size:.95rem; font-weight:600; border-radius:12px; padding:13px 30px; cursor:pointer; transition:.18s; }
   .btn-secondary { background:#f8fafc; color:#475569; border:1.5px solid var(--line); }
   .btn-secondary:hover:not(:disabled) { background:#f1f5f9; border-color:var(--light); color:var(--text); }
@@ -76,23 +99,66 @@
   .hidden { display:none !important; }
 
   /* Popup */
-  dialog { margin:auto; width:min(420px, calc(100vw - 32px)); max-height:calc(100vh - 32px); overflow:auto; border:0; border-radius:18px; padding:28px 24px; text-align:center; color:var(--text); box-shadow:0 25px 60px rgba(0,0,0,.5); }
+  dialog { margin:auto; width:min(440px, calc(100vw - 32px)); max-height:calc(100vh - 32px); overflow:auto; border:0; border-radius:18px; padding:28px 24px; text-align:center; color:var(--text); box-shadow:0 25px 60px rgba(0,0,0,.5); }
   dialog::backdrop { background:rgba(4,10,20,.75); backdrop-filter:blur(5px); }
-  dialog h2 { font-size:1.15rem; color:var(--navy); line-height:1.35; margin-bottom:6px; }
+  dialog h2 { font-size:1.1rem; color:var(--navy); line-height:1.4; margin-bottom:6px; }
   dialog p { font-size:.9rem; color:var(--muted); overflow-wrap:anywhere; }
   dialog dl { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin-top:16px; padding:14px 16px; text-align:left; font-size:.86rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; }
   dialog dt { color:var(--muted); }
   dialog dd { font-weight:600; overflow-wrap:anywhere; }
-  dialog .btn { width:100%; margin-top:20px; }
+  dialog .foot { display:flex; flex-direction:column; gap:10px; margin-top:16px; }
+  dialog .buttons { display:flex; gap:12px; margin-top:20px; }
+  dialog .buttons .btn { flex:1; padding-left:12px; padding-right:12px; }
   .icon { width:56px; height:56px; margin:0 auto 14px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.7rem; font-weight:800; color:#fff; }
   .icon.ok { background:#10b981; }
   .icon.bad { background:#f43f5e; }
+  .icon.ask { background:var(--blue); }
   .icon.load { border:5px solid #e0f2fe; border-top-color:var(--blue); animation:spin .8s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
 
   /* Footer */
   footer { text-align:center; margin-top:28px; font-size:.82rem; color:var(--light); }
   footer p:first-child { font-size:.88rem; font-weight:700; color:#cbd5e1; }
+
+  /* Motion */
+  @keyframes rise { from { opacity:0; transform:translateY(16px); } }
+  @keyframes fade { from { opacity:0; } }
+  @keyframes slideNext { from { opacity:0; transform:translateX(24px); } }
+  @keyframes slideBack { from { opacity:0; transform:translateX(-24px); } }
+  @keyframes pop { from { opacity:0; transform:translateY(18px) scale(.93); } }
+  @keyframes iconPop { from { opacity:0; transform:scale(.2) rotate(-25deg); } }
+  @keyframes ring { from { box-shadow:0 0 0 0 rgba(16,185,129,.5); } to { box-shadow:0 0 0 20px rgba(16,185,129,0); } }
+  @keyframes pulse { 50% { box-shadow:0 0 0 8px rgba(2,132,199,.12); } }
+  @keyframes shake { 25% { transform:translateX(-5px); } 75% { transform:translateX(5px); } }
+  @keyframes chipPop { 50% { transform:scale(1.06); } }
+  @keyframes drift { to { transform:translate(60px,40px) scale(1.12); } }
+
+  header { animation:rise .7s both; }
+  .card { animation:rise .7s .12s both; }
+  footer { animation:fade .8s .4s both; }
+  .glow-1, .glow-2, .glow-3 { animation:drift 16s ease-in-out infinite alternate; }
+  .glow-2 { animation-duration:20s; }
+
+  form { overflow-x:clip; }
+  .page { animation:slideNext .4s cubic-bezier(.2,.8,.2,1); }
+  form[data-dir="back"] .page { animation-name:slideBack; }
+  .steps li.current::before { animation:pulse 2.2s ease-in-out infinite; }
+  .steps li.done::before { animation:chipPop .35s; }
+  .error:not(:empty) { animation:rise .25s; }
+  .control.invalid { animation:shake .35s; }
+  .chip:hover:not(:disabled), .option:hover { transform:translateY(-2px); }
+  .chip[aria-pressed="true"] { animation:chipPop .3s; }
+  .btn:active:not(:disabled) { transform:scale(.97); }
+
+  dialog[open] { animation:pop .38s cubic-bezier(.2,.9,.3,1.15); }
+  dialog[open]::backdrop { animation:fade .3s; }
+  .icon.bad, .icon.ask { animation:iconPop .5s .08s cubic-bezier(.3,1.5,.5,1) both; }
+  .icon.ok { animation:iconPop .5s .08s cubic-bezier(.3,1.5,.5,1) both, ring 1.5s .5s ease-out 2; }
+  dialog dl, dialog .foot { animation:rise .45s .2s both; }
+
+  @media (prefers-reduced-motion:reduce) {
+    *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  }
 
   /* Mobile */
   @media (max-width:768px) {
@@ -103,6 +169,7 @@
     header p { font-size:.92rem; }
     .schedule { padding:16px 14px; }
     .actions { flex-direction:column-reverse; gap:12px; }
+    .actions .btn-primary { margin-left:0; }
     .control { font-size:16px; }
     .chips { grid-template-columns:repeat(auto-fill,minmax(105px,1fr)); }
   }
@@ -121,46 +188,109 @@
   </header>
 
   <section class="card">
+    <ol class="steps" aria-label="Tahapan pengisian">
+      <li data-n="1" aria-label="Identitas"></li>
+      <li data-n="2" aria-label="Pertanyaan"></li>
+      <li data-n="3" aria-label="Jadwal"></li>
+      <li data-n="4" aria-label="Persetujuan"></li>
+    </ol>
+
     <form id="f" novalidate>
-      <div class="fields">
+      <div class="page" data-page="1">
+        <h2 class="section-title">Identitas Pegawai</h2>
         <div class="group">
-          <label class="label" for="nama">Nama Lengkap <b>*</b></label>
-          <input class="control" id="nama" maxlength="100" placeholder="Masukkan nama lengkap" autocomplete="name" required>
+          <label class="label" for="nama">Nama <b>*</b></label>
+          <input class="control" id="nama" maxlength="100" placeholder="Masukkan nama lengkap" autocomplete="name">
           <span class="error" id="error-nama"></span>
         </div>
         <div class="group">
+          <label class="label" for="usia">Usia <b>*</b></label>
+          <input class="control" id="usia" inputmode="numeric" maxlength="3" placeholder="Contoh: 35" autocomplete="off">
+          <span class="error" id="error-usia"></span>
+        </div>
+        <div class="group">
+          <label class="label" for="gender">Jenis Kelamin <b>*</b></label>
+          <select class="control" id="gender" data-placeholder="Pilih jenis kelamin..."><option value="">Memuat…</option></select>
+          <span class="error" id="error-gender"></span>
+        </div>
+        <div class="group">
+          <label class="label" for="nikah">Status Pernikahan <b>*</b></label>
+          <select class="control" id="nikah" data-placeholder="Pilih status pernikahan..."><option value="">Memuat…</option></select>
+          <span class="error" id="error-nikah"></span>
+        </div>
+        <div class="group">
           <label class="label" for="nip">NIP <b>*</b></label>
-          <input class="control" id="nip" inputmode="numeric" maxlength="18" placeholder="Contoh: 198501012010121001" autocomplete="off" required>
+          <input class="control" id="nip" inputmode="numeric" maxlength="18" placeholder="Contoh: 198501012010121001" autocomplete="off">
           <span class="error" id="error-nip"></span>
         </div>
         <div class="group">
-          <label class="label" for="satker">Satuan Kerja <b>*</b></label>
-          <select class="control" id="satker" required><option value="">Memuat…</option></select>
-          <span class="error" id="error-satker"></span>
+          <label class="label" for="kepegawaian">Status Kepegawaian <b>*</b></label>
+          <select class="control" id="kepegawaian" data-placeholder="Pilih status kepegawaian..."><option value="">Memuat…</option></select>
+          <span class="error" id="error-kepegawaian"></span>
+        </div>
+        <div class="group">
+          <label class="label" for="jabatan">Jabatan <b>*</b></label>
+          <input class="control" id="jabatan" maxlength="100" placeholder="Masukkan jabatan" autocomplete="organization-title">
+          <span class="error" id="error-jabatan"></span>
+        </div>
+        <div class="group">
+          <label class="label" for="unit">Unit Kerja <b>*</b></label>
+          <select class="control" id="unit" data-placeholder="Pilih unit kerja..."><option value="">Memuat…</option></select>
+          <span class="error" id="error-unit"></span>
+        </div>
+
+        <h2 class="section-title">Informasi Kontak</h2>
+        <div class="group">
+          <label class="label" for="wa">No. WhatsApp Aktif <b>*</b></label>
+          <input class="control" id="wa" type="tel" inputmode="numeric" placeholder="Contoh: 081234567890" autocomplete="tel">
+          <span class="error" id="error-wa"></span>
+        </div>
+        <div class="group">
+          <label class="label" for="email">Email Aktif <b>*</b></label>
+          <input class="control" id="email" type="email" maxlength="100" placeholder="nama@email.com" autocomplete="email">
+          <span class="error" id="error-email"></span>
+        </div>
+      </div>
+
+      <div class="page hidden" data-page="2">
+        <h2 class="section-title">Pertanyaan</h2>
+        <div class="stack" id="questions"></div>
+      </div>
+
+      <div class="page hidden" data-page="3">
+        <h2 class="section-title">Pilih Jadwal</h2>
+        <div class="group">
+          <label class="label" for="psikolog">Pilih Psikolog <b>*</b></label>
+          <select class="control" id="psikolog" data-placeholder="Pilih psikolog..."><option value="">Memuat…</option></select>
+          <span class="error" id="error-psikolog"></span>
         </div>
         <div class="group">
           <label class="label" for="metode">Metode Konsultasi <b>*</b></label>
-          <select class="control" id="metode" required><option value="">Memuat…</option></select>
+          <select class="control" id="metode" disabled><option value="">Pilih psikolog terlebih dahulu...</option></select>
           <span class="error" id="error-metode"></span>
         </div>
-        <div class="group">
-          <label class="label" for="psikolog">Pilih Psikolog <b>*</b></label>
-          <select class="control" id="psikolog" required><option value="">Memuat…</option></select>
-          <span class="error" id="error-psikolog"></span>
+        <div class="schedule hidden" id="schedule">
+          <span class="label">Tanggal <b>*</b></span>
+          <div class="chips" id="dates"></div>
+          <span class="label">Jam <b>*</b></span>
+          <div class="chips" id="times"></div>
+          <span class="error" id="error-jadwal"></span>
         </div>
       </div>
 
-      <div class="schedule hidden" id="schedule">
-        <span class="label">Tanggal <b>*</b></span>
-        <div class="chips" id="dates"></div>
-        <span class="label">Jam <b>*</b></span>
-        <div class="chips" id="times"></div>
-        <span class="error" id="error-jadwal"></span>
+      <div class="page hidden" data-page="4">
+        <h2 class="section-title">Persetujuan</h2>
+        <div class="agreement" id="agreement"></div>
+        <div class="group">
+          <label class="option"><input type="checkbox" id="setuju"><span>Saya setuju <b style="color:var(--danger)">*</b></span></label>
+          <span class="error" id="error-setuju"></span>
+        </div>
       </div>
 
       <div class="actions">
-        <button type="button" class="btn btn-secondary" id="btnReset">Hapus Form</button>
-        <button type="submit" class="btn btn-primary" id="go">Kirim</button>
+        <button type="button" class="btn btn-secondary hidden" id="btnBack">Kembali</button>
+        <button type="button" class="btn btn-primary" id="btnNext">Lanjut</button>
+        <button type="submit" class="btn btn-primary hidden" id="go">Kirim</button>
       </div>
     </form>
   </section>
@@ -176,15 +306,32 @@
   <h2 id="popTitle"></h2>
   <p id="popText"></p>
   <dl id="popInfo"></dl>
-  <button type="button" class="btn btn-primary" id="popOk">OK</button>
+  <div class="foot" id="popFoot"></div>
+  <div class="buttons" id="popButtons">
+    <button type="button" class="btn btn-secondary hidden" id="popCancel">Batal</button>
+    <button type="button" class="btn btn-primary" id="popOk">OK</button>
+  </div>
 </dialog>
 
 <script>
 /* ---------- Config ---------- */
-const API_URL = "https://script.google.com/macros/s/AKfycbwBBQp2XuwSpmLu2zhFqeRbo3aRpunuxxTtkgDHAzLT-RNsC_6-TuQCNCMY5U0A9t2u/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbxK_wZePWcDf9jdUk_CvCSJWzd91MJ68Tuv-wzeP6uxfYCl7qP6BnyYlVEeWdhpNsMwDQ/exec";
+const LAST_PAGE = 4;
+const FIELD_IDS = ["nama", "usia", "gender", "nikah", "nip", "kepegawaian", "jabatan", "unit", "wa", "email", "metode", "psikolog"];
+const PAGE_FIELDS = {
+  1: ["nama", "usia", "gender", "nikah", "nip", "kepegawaian", "jabatan", "unit", "wa", "email"],
+  3: ["psikolog", "metode"]
+};
 
 const $ = id => document.getElementById(id);
-const state = { slots: [], tanggal: "", jam: "" };
+const state = { page: 1, questions: [], metodeMap: {}, slots: [], tanggal: "", jam: "" };
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
 
 /* ---------- API ---------- */
 async function api(params, body) {
@@ -194,6 +341,7 @@ async function api(params, body) {
     : await fetch(API_URL + "?" + new URLSearchParams(params));
   return response.json();
 }
+
 /* ---------- Helpers ---------- */
 const fmtDay = iso => {
   const [y, m, d] = iso.split("-").map(Number);
@@ -201,32 +349,50 @@ const fmtDay = iso => {
 };
 const note = (box, text) => { box.innerHTML = `<span class="empty">${text}</span>`; };
 
-function fillSelect(el, items, placeholder) {
-  el.innerHTML = "";
-  el.append(new Option(placeholder, ""));
-  items.forEach(v => el.append(new Option(v, v)));
+function fillSelect(select, items, placeholder) {
+  select.innerHTML = "";
+  select.append(new Option(placeholder, ""));
+  items.forEach(v => select.append(new Option(v, v)));
+}
+
+function fillMetode() {
+  const list = state.metodeMap[$("psikolog").value] || [];
+  fillSelect($("metode"), list, list.length ? "Pilih metode..." : "Pilih psikolog terlebih dahulu...");
+  $("metode").disabled = !list.length;
+}
+
+function setError(id, text) {
+  $("error-" + id).textContent = text;
+  if ($(id)) $(id).classList.toggle("invalid", !!text);
+  return text;
 }
 
 /* ---------- Popup ---------- */
 let afterClose = null;
-function popup(type, title, text = "", info = [], onClose = null) {
+function popup(type, title, { text = "", info = [], foot = [], onClose = null, confirm = false } = {}) {
   afterClose = onClose;
   $("popIcon").className = "icon " + type;
-  $("popIcon").textContent = type === "ok" ? "\u2713" : type === "bad" ? "!" : "";
+  $("popIcon").textContent = { ok: "\u2713", bad: "!", ask: "?" }[type] || "";
   $("popTitle").textContent = title;
   $("popText").textContent = text;
+  $("popText").classList.toggle("hidden", !text);
+
   const dl = $("popInfo");
   dl.innerHTML = "";
   dl.classList.toggle("hidden", !info.length);
-  info.forEach(([k, v]) => {
-    const dt = document.createElement("dt"), dd = document.createElement("dd");
-    dt.textContent = k; dd.textContent = v;
-    dl.append(dt, dd);
-  });
-  $("popOk").classList.toggle("hidden", type === "load");
+  info.forEach(([k, v]) => dl.append(el("dt", "", k), el("dd", "", v)));
+
+  const box = $("popFoot");
+  box.innerHTML = "";
+  box.classList.toggle("hidden", !foot.length);
+  foot.forEach(line => box.append(el("p", "", line)));
+
+  $("popButtons").classList.toggle("hidden", type === "load");
+  $("popCancel").classList.toggle("hidden", !confirm);
+  $("popOk").textContent = confirm ? "Konfirmasi" : "OK";
   if (!$("popup").open) $("popup").showModal();
 }
-const loading = title => popup("load", title, "Mohon tunggu sebentar.");
+const loading = title => popup("load", title, { text: "Mohon tunggu sebentar." });
 function runAfterClose() {
   const run = afterClose; afterClose = null;
   if (run) run();
@@ -235,18 +401,74 @@ function closePopup() {
   if ($("popup").open) $("popup").close();
   runAfterClose();
 }
+function dismissPopup() {
+  afterClose = null;
+  $("popup").close();
+}
 $("popOk").addEventListener("click", closePopup);
+$("popCancel").addEventListener("click", dismissPopup);
 $("popup").addEventListener("cancel", e => {
   e.preventDefault();
-  if (!$("popOk").classList.contains("hidden")) closePopup();
+  if ($("popButtons").classList.contains("hidden")) return;
+  if ($("popCancel").classList.contains("hidden")) closePopup();
+  else dismissPopup();
 });
 $("popup").addEventListener("close", () => { if (!$("popup").open) runAfterClose(); });
 
-/* ---------- Schedule ---------- */
-function setError(id, text) {
-  $("error-" + id).textContent = text;
-  if ($(id)) $(id).classList.toggle("invalid", !!text);
+/* ---------- Questions and agreement ---------- */
+function renderQuestions(list) {
+  state.questions = list;
+  const box = $("questions");
+  box.innerHTML = "";
+  list.forEach((q, i) => {
+    const group = el("div", "group");
+    group.dataset.q = i;
+
+    const label = el("span", "label", `${i + 1}. ${q.teks} `);
+    label.append(el("b", "", "*"));
+    group.append(label);
+
+    if (q.tipe === "teks") {
+      const area = el("textarea", "control");
+      area.id = "q" + i;
+      area.maxLength = 1000;
+      area.placeholder = "Tulis jawaban Anda...";
+      group.append(area);
+    } else {
+      const options = el("div", "options");
+      q.opsi.forEach(value => {
+        const row = el("label", "option");
+        const input = el("input");
+        input.type = q.tipe === "checkbox" ? "checkbox" : "radio";
+        input.name = "q" + i;
+        input.value = value;
+        row.append(input, el("span", "", value));
+        options.append(row);
+      });
+      group.append(options);
+    }
+
+    const error = el("span", "error");
+    error.id = "error-q" + i;
+    group.append(error);
+    box.append(group);
+  });
 }
+
+function renderAgreement(paragraphs) {
+  const box = $("agreement");
+  box.innerHTML = "";
+  paragraphs.forEach(text => box.append(el("p", "", text)));
+}
+
+function answerOf(i) {
+  const q = state.questions[i];
+  if (q.tipe === "teks") return $("q" + i).value.trim();
+  const picked = [...document.querySelectorAll(`input[name="q${i}"]:checked`)].map(n => n.value);
+  return q.tipe === "checkbox" ? picked : picked[0] || "";
+}
+
+/* ---------- Schedule ---------- */
 function chip(label, pressed, disabled, onClick) {
   const b = document.createElement("button");
   b.type = "button"; b.className = "chip"; b.innerHTML = label;
@@ -266,7 +488,7 @@ function renderDates() {
     const free = state.slots.filter(s => s.tanggal === day && s.available).length;
     box.append(chip(`${fmtDay(day)}<small>${free ? free + " slot tersedia" : "penuh"}</small>`,
       state.tanggal === day, !free,
-      () => { state.tanggal = day; state.jam = ""; setError("jadwal", ""); renderDates(); renderTimes(); }));
+      () => { state.tanggal = day; state.jam = ""; setError("jadwal", ""); renderSchedule(); }));
   });
 }
 function renderTimes() {
@@ -280,77 +502,162 @@ function renderTimes() {
     box.append(b);
   });
 }
+function renderSchedule() {
+  renderDates();
+  renderTimes();
+}
 function clearSchedule() {
   state.slots = []; state.tanggal = ""; state.jam = "";
 }
 async function loadSlots() {
-  clearSchedule();
-  const p = $("psikolog").value;
-  $("schedule").classList.add("hidden");
-  if (!p) return true;
   try {
-    const r = await api({ action: "slots", psikolog: p });
+    const r = await api({ action: "slots", psikolog: $("psikolog").value });
     if (!r.ok) throw new Error(r.error);
     state.slots = r.slots;
   } catch (e) { return false; }
-  const first = state.slots.find(s => s.available);
-  if (first) state.tanggal = first.tanggal;
-  renderDates(); renderTimes();
+
+  const free = state.slots.filter(s => s.available);
+  if (state.jam && !free.some(s => s.tanggal === state.tanggal && s.jam === state.jam)) {
+    state.jam = "";
+    setError("jadwal", "Jadwal yang Anda pilih sudah tidak tersedia. Silakan pilih jadwal lain.");
+  }
+  if (!free.some(s => s.tanggal === state.tanggal)) state.tanggal = free.length ? free[0].tanggal : "";
+  renderSchedule();
   return true;
 }
-
-/* ---------- Form ---------- */
-function validate() {
-  const checks = {
-    nama: $("nama").value.trim() ? "" : "Nama lengkap wajib diisi.",
-    nip: /^\d{18}$/.test($("nip").value) ? "" : "NIP harus terdiri dari 18 digit angka.",
-    satker: $("satker").value ? "" : "Silakan pilih Satuan Kerja.",
-    metode: $("metode").value ? "" : "Silakan pilih metode konsultasi.",
-    psikolog: $("psikolog").value ? "" : "Silakan pilih psikolog.",
-    jadwal: state.tanggal && state.jam ? "" : "Silakan pilih tanggal dan jam."
-  };
-  Object.entries(checks).forEach(([id, text]) => setError(id, text));
-  return Object.values(checks).every(t => !t);
+async function refreshSchedule() {
+  if (!$("psikolog").value) return renderSchedule();
+  loading("Memeriksa jadwal…");
+  if (await loadSlots()) return closePopup();
+  $("psikolog").value = "";
+  fillMetode();
+  clearSchedule();
+  renderSchedule();
+  popup("bad", "Gagal memuat jadwal", { text: "Periksa koneksi internet lalu pilih psikolog lagi." });
 }
+
+/* ---------- Pages ---------- */
+const rules = {
+  nama: v => v ? "" : "Nama wajib diisi.",
+  usia: v => /^[1-9]\d{0,2}$/.test(v) ? "" : "Usia wajib diisi dengan angka.",
+  gender: v => v ? "" : "Silakan pilih jenis kelamin.",
+  nikah: v => v ? "" : "Silakan pilih status pernikahan.",
+  nip: v => /^\d{18}$/.test(v) ? "" : "NIP harus terdiri dari 18 digit angka.",
+  kepegawaian: v => v ? "" : "Silakan pilih status kepegawaian.",
+  jabatan: v => v ? "" : "Jabatan wajib diisi.",
+  unit: v => v ? "" : "Silakan pilih unit kerja.",
+  wa: v => /^(08|62|\+62)\d+$/.test(v) ? "" : "Nomor WhatsApp harus diawali 08, 62, atau +62.",
+  email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "" : "Format email tidak valid, contoh nama@email.com.",
+  metode: v => v ? "" : "Silakan pilih metode konsultasi.",
+  psikolog: v => v ? "" : "Silakan pilih psikolog."
+};
+
+function validatePage(n) {
+  const errors = [];
+  (PAGE_FIELDS[n] || []).forEach(id => errors.push(setError(id, rules[id]($(id).value.trim()))));
+
+  if (n === 2) {
+    state.questions.forEach((q, i) => {
+      const a = answerOf(i);
+      const empty = Array.isArray(a) ? !a.length : !a;
+      errors.push(setError("q" + i, empty ? "Pertanyaan ini wajib dijawab." : ""));
+    });
+  }
+  if (n === 3) {
+    errors.push(setError("jadwal", state.tanggal && state.jam ? "" : "Silakan pilih tanggal dan jam."));
+  }
+  if (n === LAST_PAGE) {
+    errors.push(setError("setuju", $("setuju").checked ? "" : "Anda harus menyetujui pernyataan di atas."));
+  }
+
+  const first = document.querySelector(".error:not(:empty)");
+  if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+  return !errors.some(Boolean);
+}
+
+function showPage(n) {
+  $("f").dataset.dir = n < state.page ? "back" : "next";
+  state.page = n;
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("hidden", +p.dataset.page !== n));
+  document.querySelectorAll(".steps li").forEach((li, i) => {
+    li.classList.toggle("done", i + 1 < n);
+    li.classList.toggle("current", i + 1 === n);
+    li.setAttribute("aria-current", i + 1 === n ? "step" : "false");
+  });
+  $("btnBack").classList.toggle("hidden", n === 1);
+  $("btnNext").classList.toggle("hidden", n === LAST_PAGE);
+  $("go").classList.toggle("hidden", n !== LAST_PAGE);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function goTo(n) {
+  showPage(n);
+  if (n === 3) refreshSchedule();
+}
+
+function next() {
+  if (validatePage(state.page)) goTo(state.page + 1);
+}
+
 function resetForm() {
   $("f").reset();
-  ["nama", "nip", "satker", "psikolog", "metode", "jadwal"].forEach(id => setError(id, ""));
-  clearSchedule(); renderDates(); renderTimes();
+  fillMetode();
+  Object.keys(rules).concat("jadwal", "setuju").forEach(id => setError(id, ""));
+  state.questions.forEach((q, i) => setError("q" + i, ""));
+  clearSchedule();
+  renderSchedule();
+  showPage(1);
 }
+
 function setSending(on) {
-  $("go").disabled = $("btnReset").disabled = on;
+  $("go").disabled = $("btnBack").disabled = on;
   $("go").textContent = on ? "Mengirim…" : "Kirim";
 }
 
-
 /* ---------- Events ---------- */
+FIELD_IDS.forEach(id => $(id).addEventListener("input", () => setError(id, "")));
+$("usia").addEventListener("input", e => {
+  e.target.value = e.target.value.replace(/\D/g, "").slice(0, 3);
+});
 $("nip").addEventListener("input", e => {
   e.target.value = e.target.value.replace(/\D/g, "").slice(0, 18);
   const n = e.target.value.length;
   setError("nip", n && n !== 18 ? `NIP harus 18 digit (sekarang ${n}).` : "");
 });
-["nama", "satker", "metode"].forEach(id => $(id).addEventListener("input", () => setError(id, "")));
-$("psikolog").addEventListener("change", async () => {
-  setError("psikolog", ""); setError("jadwal", "");
-  if (!$("psikolog").value) return loadSlots();
-  loading("Memeriksa jadwal…");
-  if (await loadSlots()) closePopup();
-  else {
-    $("psikolog").value = "";
-    popup("bad", "Gagal memuat jadwal", "Periksa koneksi internet lalu pilih psikolog lagi.");
-  }
+$("wa").addEventListener("input", e => {
+  e.target.value = e.target.value.replace(/[^\d+]/g, "").replace(/(?!^)\+/g, "");
 });
-$("btnReset").addEventListener("click", resetForm);
+$("setuju").addEventListener("change", () => setError("setuju", ""));
+$("questions").addEventListener("input", e => {
+  const group = e.target.closest("[data-q]");
+  if (group) setError("q" + group.dataset.q, "");
+});
+$("psikolog").addEventListener("change", () => {
+  fillMetode();
+  setError("metode", "");
+  setError("jadwal", "");
+  clearSchedule();
+  refreshSchedule();
+});
 
-$("f").addEventListener("submit", async e => {
+$("btnBack").addEventListener("click", () => goTo(state.page - 1));
+$("btnNext").addEventListener("click", next);
+
+$("f").addEventListener("submit", e => {
   e.preventDefault();
-  if (!validate()) return;
+  if (state.page < LAST_PAGE) return next();
+  if (!validatePage(LAST_PAGE)) return;
+
+  const data = { tanggal: state.tanggal, jam: state.jam, persetujuan: true };
+  FIELD_IDS.forEach(id => { data[id] = $(id).value.trim(); });
+  data.jawaban = state.questions.map((q, i) => answerOf(i));
+
+  popup("ask", "Apakah data yang Anda isi sudah benar?", { confirm: true, onClose: () => send(data) });
+});
+
+async function send(data) {
   setSending(true);
-  const data = {
-    nama: $("nama").value.trim(), nip: $("nip").value, satker: $("satker").value,
-    psikolog: $("psikolog").value, metode: $("metode").value, tanggal: state.tanggal, jam: state.jam
-  };
-  loading("Mengirim reservasi…");
+  loading("Mengirim pendaftaran…");
   let r;
   try {
     r = await api(null, data);
@@ -358,22 +665,29 @@ $("f").addEventListener("submit", async e => {
     console.error(err);
     r = { ok: false, error: `Tidak dapat terhubung ke server (${err.message}). Cek dulu ke admin sebelum mengirim ulang.` };
   }
+
   if (r.ok) {
-    popup("ok", "Terima kasih, pendaftaran berhasil!", "Simpan informasi berikut.", [
-      ["Nama", data.nama], ["NIP", data.nip], ["Satuan Kerja", data.satker],
-      ["Psikolog", data.psikolog], ["Metode", data.metode], ["Tanggal", fmtDay(data.tanggal)], ["Jam", data.jam]
-    ], () => { resetForm(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    popup("ok", "Terima kasih telah mengisi formulir pendaftaran layanan konseling.", {
+      info: [
+        ["Nama", data.nama], ["NIP", data.nip], ["Psikolog", data.psikolog],
+        ["Metode", data.metode], ["Tanggal", fmtDay(data.tanggal)], ["Waktu", data.jam]
+      ],
+      foot: [
+        "Pendaftaran Anda telah kami terima. Tim layanan konseling akan menghubungi Anda melalui kontak yang telah dicantumkan untuk informasi lebih lanjut mengenai proses selanjutnya.",
+        "Terima kasih atas kepercayaan Anda."
+      ],
+      onClose: resetForm
+    });
   } else {
-    await loadSlots();
-    popup("bad", "Reservasi gagal", r.error || "Gagal menyimpan.");
+    popup("bad", "Pendaftaran gagal", { text: r.error || "Gagal menyimpan.", onClose: r.slot ? () => goTo(3) : null });
   }
   setSending(false);
-});
+}
 
 /* ---------- Page protection ---------- */
 document.addEventListener("contextmenu", e => {
   // long-press stays available in text fields so phone users can paste
-  if (e.pointerType === "touch" && e.target.matches("input")) return;
+  if (e.pointerType === "touch" && e.target.matches("input, textarea")) return;
   e.preventDefault();
 });
 document.addEventListener("dragstart", e => e.preventDefault());
@@ -387,19 +701,20 @@ document.addEventListener("keydown", e => {
 
 /* ---------- Init ---------- */
 (async function init() {
+  showPage(1);
   loading("Memuat data…");
+  const selects = document.querySelectorAll("select[data-placeholder]");
   try {
     const r = await api({ action: "init" });
     if (!r.ok) throw new Error(r.error);
-    fillSelect($("satker"), r.satker, "Pilih Satuan Kerja...");
-    fillSelect($("psikolog"), r.psikolog, "Pilih Psikolog...");
-    fillSelect($("metode"), r.metode, "Pilih Metode...");
+    selects.forEach(s => fillSelect(s, r[s.id], s.dataset.placeholder));
+    state.metodeMap = r.metodePsikolog;
+    renderQuestions(r.pertanyaan);
+    renderAgreement(r.persetujuan);
     closePopup();
   } catch (e) {
-    fillSelect($("satker"), [], "Gagal memuat");
-    fillSelect($("psikolog"), [], "Gagal memuat");
-    fillSelect($("metode"), [], "Gagal memuat");
-    popup("bad", "Gagal memuat data", "Periksa koneksi internet lalu muat ulang halaman.");
+    selects.forEach(s => fillSelect(s, [], "Gagal memuat"));
+    popup("bad", "Gagal memuat data", { text: "Periksa koneksi internet lalu muat ulang halaman." });
   }
 })();
 </script>
